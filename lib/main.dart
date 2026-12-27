@@ -14,6 +14,7 @@ import 'domain/repositories/product_repository.dart';
 import 'presentation/bloc/favorites_cubit.dart';
 import 'presentation/bloc/products_bloc.dart';
 import 'presentation/screens/home_screen.dart';
+import 'presentation/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -61,9 +62,7 @@ class ShopApp extends StatelessWidget {
       child: MaterialApp(
         title: 'Интернет-магазин',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
-        ),
+        theme: appTheme,
         // Позволяет листать мышью в браузере, а не только пальцем.
         scrollBehavior: const MaterialScrollBehavior().copyWith(
           dragDevices: PointerDeviceKind.values.toSet(),

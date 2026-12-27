@@ -5,22 +5,26 @@ import 'package:internet_shop/domain/entities/app_exception.dart';
 import 'package:internet_shop/domain/entities/product.dart';
 import 'package:internet_shop/domain/repositories/product_repository.dart';
 import 'package:internet_shop/main.dart';
+import 'package:internet_shop/presentation/formatters.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Product _product(int id, String title) => Product(
+Product _product(int id, String title, String category) => Product(
   id: id,
   title: title,
   price: 9.5,
   thumbnail: '',
-  category: 'mens-shirts',
+  category: category,
   rating: 4.25,
   description: 'Описание $title',
 );
 
 class _FakeProducts implements ProductRepository {
   bool fail = false;
-  final items = [_product(1, 'Phone'), _product(2, 'Lamp')];
+  final items = [
+    _product(1, 'Phone', 'mens-shirts'),
+    _product(2, 'Lamp', 'home-decoration'),
+  ];
 
   @override
   Future<List<Product>> getProducts() async =>
@@ -55,6 +59,17 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  test('склоняет дни', () {
+    expect([1, 4, 5, 11, 21, 112].map(formatDays), [
+      '1 день',
+      '4 дня',
+      '5 дней',
+      '11 дней',
+      '21 день',
+      '112 дней',
+    ]);
+  });
+
   testWidgets('показывает список и ищет по названию', (tester) async {
     await start(tester);
     expect(find.text('Phone'), findsOneWidget);
@@ -68,6 +83,33 @@ void main() {
     await tester.enterText(find.byType(SearchBar), 'zzz');
     await tester.pumpAndSettle();
     expect(find.text('Ничего не найдено'), findsOneWidget);
+  });
+
+  testWidgets('фильтрует по категории и сбрасывает фильтр', (tester) async {
+    await start(tester);
+    await tester.tap(find.text('Декор для дома'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lamp'), findsOneWidget);
+    expect(find.text('Phone'), findsNothing);
+
+    await tester.tap(find.text('Все товары'));
+    await tester.pumpAndSettle();
+    expect(find.text('Phone'), findsOneWidget);
+  });
+
+  testWidgets('на узком экране открывает детали и добавляет в избранное', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await start(tester);
+    await tester.tap(find.text('Phone'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('В избранное'));
+    await tester.pumpAndSettle();
+    expect(find.text('В избранном'), findsOneWidget);
+    expect(prefs.getStringList('favorites'), hasLength(1));
   });
 
   testWidgets('показывает ошибку и загружает после повтора', (tester) async {
@@ -85,7 +127,7 @@ void main() {
     await start(tester);
     await tester.tap(find.text('Phone'));
     await tester.pumpAndSettle();
-    expect(find.text('Категория: Mens shirts'), findsOneWidget);
+    expect(find.text('Категория: Мужские рубашки'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Описание Phone'),
       100,

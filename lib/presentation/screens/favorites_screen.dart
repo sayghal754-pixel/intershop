@@ -10,15 +10,13 @@ class FavoritesScreen extends StatelessWidget {
   const FavoritesScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Избранное')),
-    body: BlocBuilder<FavoritesCubit, List<Product>>(
-      builder: (context, favorites) => favorites.isEmpty
-          ? const MessageView(
-              icon: Icons.favorite_border,
-              text: 'В избранном пока пусто',
-            )
-          : ProductGrid(favorites),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      BlocBuilder<FavoritesCubit, List<Product>>(
+        builder: (context, favorites) => favorites.isEmpty
+            ? const MessageView(
+                icon: Icons.favorite_border,
+                text: 'В избранном пока пусто',
+              )
+            : ProductGrid(favorites, title: 'Избранные товары'),
+      );
 }
